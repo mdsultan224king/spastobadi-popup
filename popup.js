@@ -1,9 +1,16 @@
 (function() {
-    // চেক করা হচ্ছে এটি এডমিন প্যানেল কি না (লিংকে tds-admin বা admin থাকলে পপআপ কাজ করবে না)
-    const isAdmin = window.location.href.includes('tds-admin') || window.location.href.includes('admin');
-    
-    if (isAdmin) {
-        return; // এডমিন প্যানেল হলে কোড এখানেই থেমে যাবে, পপআপ দেখাবে না
+    // যেকোনো অ্যাডমিন বা প্রিভিউ পেজে পপআপ পুরোপুরি ব্লক করার জন্য
+    const checkAdmin = () => {
+        const url = window.location.href;
+        return url.includes('tds-admin') || 
+               url.includes('admin') || 
+               url.includes('article-edit') || 
+               url.includes('dashboard') ||
+               url.includes('editor');
+    };
+
+    if (checkAdmin()) {
+        return; // অ্যাডমিন প্যানেল হলে এখানেই কোড শেষ, কোনো HTML বা CSS লোড হবে না
     }
 
     // পপআপের HTML তৈরি
@@ -14,7 +21,7 @@
             <div class="sbp-header">
                 <img src="https://spastobadi.com/uploads/Untitled-1.png" alt="লোগো" class="sbp-logo">
                 <h3>আমাদের সাথে যুক্ত থাকুন!</h3>
-                <p>নিয়মিত সর্বশেষ আপডেট পেতে আমাদের ফেসবুক পেজ এবং ইউটিউব চ্যানেলে যুক্ত হোন</p>
+                <p>নিয়মিত সর্বশেষ আপডেট পেতে আমাদের ফেসবুক পেজ এবং ইউটিউব চ্যানেলে যুক্ত হোন।</p>
             </div>
             <div class="sbp-buttons">
                 <a href="https://www.facebook.com/DailySpostobadi/" target="_blank" class="sbp-btn sbp-facebook">
@@ -46,7 +53,6 @@
     .sbp-facebook { background: #1877F2; } .sbp-facebook:hover { background: #166FE5; }
     .sbp-youtube { background: #FF0000; } .sbp-youtube:hover { background: #E60000; }`;
 
-    // পেজে স্টাইল ও এইচটিএমএল যোগ করা
     const styleEl = document.createElement('style');
     styleEl.innerHTML = popupCSS;
     document.head.appendChild(styleEl);
@@ -55,7 +61,6 @@
     divEl.innerHTML = popupHTML;
     document.body.appendChild(divEl);
 
-    // ৫ সেকেন্ড পর পপআপ দেখানো
     setTimeout(function() {
         const overlay = document.getElementById('spastobadi-popup');
         if(overlay) {
@@ -63,7 +68,6 @@
         }
     }, 5000); 
 
-    // পপআপ বন্ধ করার লজিক
     document.getElementById('sbp-close-btn').addEventListener('click', function() {
         document.getElementById('spastobadi-popup').classList.remove('sbp-show');
     });
