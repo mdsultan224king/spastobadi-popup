@@ -1,5 +1,5 @@
 (function() {
-    // যেকোনো অ্যাডমিন বা প্রিভিউ পেজে পপআপ পুরোপুরি ব্লক করার জন্য
+    // চেক করা হচ্ছে এটি এডমিন প্যানেল কি না
     const checkAdmin = () => {
         const url = window.location.href;
         return url.includes('tds-admin') || 
@@ -10,10 +10,30 @@
     };
 
     if (checkAdmin()) {
-        return; // অ্যাডমিন প্যানেল হলে এখানেই কোড শেষ, কোনো HTML বা CSS লোড হবে না
+        return; // এডমিন প্যানেল হলে কোড এখানেই থেমে যাবে
     }
 
-    // পপআপের HTML তৈরি
+    // কুকি (Cookie) চেক করার ফাংশন (২৪ ঘণ্টার হিসাব রাখার জন্য)
+    function getCookie(name) {
+        let match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        if (match) return match[2];
+        return null;
+    }
+
+    // কুকি সেট করার ফাংশন (২৪ ঘণ্টার জন্য)
+    function setCookie(name, value, hours) {
+        let d = new Date();
+        d.setTime(d.getTime() + (hours * 60 * 60 * 1000));
+        let expires = "expires=" + d.toUTCString();
+        document.cookie = name + "=" + value + ";" + expires + ";path=/";
+    }
+
+    // যদি ব্যবহারকারী ইতিমধ্যে পপআপটি বন্ধ করে থাকেন, তবে আর দেখাবে না
+    if (getCookie('sbp_hide_popup') === 'true') {
+        return;
+    }
+
+    // পপআপের HTML তৈরি (নিচে "আজকের জন্য আর দেখাবেন না" বাটন যুক্ত করা হয়েছে)
     const popupHTML = `
     <div id="spastobadi-popup" class="sbp-overlay">
         <div class="sbp-content">
@@ -33,6 +53,9 @@
                     ইউটিউব চ্যানেল
                 </a>
             </div>
+            <div class="sbp-footer-opt">
+                <button id="sbp-dont-show-btn">আজকের জন্য আর দেখাবেন না</button>
+            </div>
         </div>
     </div>`;
 
@@ -40,19 +63,23 @@
     const popupCSS = `
     .sbp-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 999999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s, visibility 0.4s; }
     .sbp-overlay.sbp-show { opacity: 1; visibility: visible; pointer-events: auto; }
-    .sbp-content { background: #fff; padding: 35px 30px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.4); position: relative; transform: scale(0.8) translateY(-60px); opacity: 0; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s; }
+    .sbp-content { background: #fff; padding: 35px 30px 20px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.4); position: relative; transform: scale(0.8) translateY(-60px); opacity: 0; transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s; }
     .sbp-overlay.sbp-show .sbp-content { transform: scale(1) translateY(0); opacity: 1; }
     .sbp-close { position: absolute; top: 12px; right: 18px; font-size: 32px; cursor: pointer; color: #888; line-height: 1; transition: color 0.2s, transform 0.2s; }
     .sbp-close:hover { color: #222; transform: scale(1.1); }
     .sbp-logo { max-width: 150px; height: auto; margin: 0 auto 20px; display: block; }
     .sbp-header h3 { margin: 0 0 10px; color: #222; font-size: 22px; font-weight: bold; font-family: sans-serif; }
     .sbp-header p { color: #555; font-size: 14px; line-height: 1.6; margin: 0 0 25px; font-family: sans-serif; }
-    .sbp-buttons { display: flex; flex-direction: column; gap: 12px; }
+    .sbp-buttons { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
     .sbp-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 20px; border-radius: 10px; text-decoration: none!important; font-weight: bold; font-size: 16px; font-family: sans-serif; color: #fff!important; transition: background 0.2s, transform 0.1s; }
     .sbp-btn:active { transform: scale(0.98); }
     .sbp-facebook { background: #1877F2; } .sbp-facebook:hover { background: #166FE5; }
-    .sbp-youtube { background: #FF0000; } .sbp-youtube:hover { background: #E60000; }`;
+    .sbp-youtube { background: #FF0000; } .sbp-youtube:hover { background: #E60000; }
+    .sbp-footer-opt { border-top: 1px solid #eee; padding-top: 15px; margin-top: 10px; }
+    #sbp-dont-show-btn { background: none; border: none; color: #777; font-size: 13px; cursor: pointer; font-family: sans-serif; text-decoration: underline; transition: color 0.2s; }
+    #sbp-dont-show-btn:hover { color: #333; }`;
 
+    // পেজে স্টাইল ও এইচটিএমএল যোগ করা
     const styleEl = document.createElement('style');
     styleEl.innerHTML = popupCSS;
     document.head.appendChild(styleEl);
@@ -61,6 +88,7 @@
     divEl.innerHTML = popupHTML;
     document.body.appendChild(divEl);
 
+    // ৫ সেকেন্ড পর পপআপ দেখানো
     setTimeout(function() {
         const overlay = document.getElementById('spastobadi-popup');
         if(overlay) {
@@ -68,9 +96,22 @@
         }
     }, 5000); 
 
+    // ক্লোজ ফাংশন (২৪ ঘণ্টার কুকি সেট করবে)
+    function closeAndSavePreference() {
+        setCookie('sbp_hide_popup', 'true', 24); // ২৪ ঘণ্টার জন্য কুকি সেভ
+        const overlay = document.getElementById('spastobadi-popup');
+        if(overlay) {
+            overlay.classList.remove('sbp-show');
+        }
+    }
+
+    // সাধারনভাবে ক্লোজ করলে শুধু পপআপ বন্ধ হবে (আবার পরের পেজে আসতে পারে)
     document.getElementById('sbp-close-btn').addEventListener('click', function() {
         document.getElementById('spastobadi-popup').classList.remove('sbp-show');
     });
+
+    // "আজকের জন্য আর দেখাবেন না" বাটনে ক্লিক করলে ২৪ ঘণ্টার জন্য বন্ধ হবে
+    document.getElementById('sbp-dont-show-btn').addEventListener('click', closeAndSavePreference);
 
     document.getElementById('spastobadi-popup').addEventListener('click', function(e) {
         if (e.target === this) {
