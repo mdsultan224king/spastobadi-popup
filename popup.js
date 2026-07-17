@@ -1,4 +1,11 @@
 (function() {
+    // চেক করা হচ্ছে এটি এডমিন প্যানেল কি না (লিংকে tds-admin বা admin থাকলে পপআপ কাজ করবে না)
+    const isAdmin = window.location.href.includes('tds-admin') || window.location.href.includes('admin');
+    
+    if (isAdmin) {
+        return; // এডমিন প্যানেল হলে কোড এখানেই থেমে যাবে, পপআপ দেখাবে না
+    }
+
     // পপআপের HTML তৈরি
     const popupHTML = `
     <div id="spastobadi-popup" class="sbp-overlay">
@@ -7,7 +14,7 @@
             <div class="sbp-header">
                 <img src="https://spastobadi.com/uploads/Untitled-1.png" alt="লোগো" class="sbp-logo">
                 <h3>আমাদের সাথে যুক্ত থাকুন!</h3>
-                <p>নিয়মিত সর্বশেষ আপডেট পেতে আমাদের ফেসবুক পেজ এবং ইউটিউব চ্যানেলে যুক্ত হোন।</p>
+                <p>নিয়মিত সর্বশেষ আপডেট পেতে আমাদের ফেসবুক পেজ এবং ইউটিউব চ্যানেলে যুক্ত হোন</p>
             </div>
             <div class="sbp-buttons">
                 <a href="https://www.facebook.com/DailySpostobadi/" target="_blank" class="sbp-btn sbp-facebook">
@@ -48,7 +55,7 @@
     divEl.innerHTML = popupHTML;
     document.body.appendChild(divEl);
 
-    // টাইমার সেট করা (৫ সেকেন্ড পর দেখাবে)
+    // ৫ সেকেন্ড পর পপআপ দেখানো
     setTimeout(function() {
         const overlay = document.getElementById('spastobadi-popup');
         if(overlay) {
