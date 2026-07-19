@@ -25,7 +25,7 @@
         let d = new Date();
         d.setTime(d.getTime() + (hours * 60 * 60 * 1000));
         let expires = "expires=" + d.toUTCString();
-        document.cookie = name + "=" + value + ";" + expires + ";path=/";
+        document.cookie = name + "=" + value + ";" + expires + ";path=/;SameSite=Lax";
     }
 
     // যদি ব্যবহারকারী ইতিমধ্যে পপআপটি বন্ধ করে থাকেন, তবে আর দেখাবে না
@@ -39,7 +39,7 @@
         <div class="sbp-content">
             <span class="sbp-close" id="sbp-close-btn">&times;</span>
             <div class="sbp-header">
-                <img src="https://spastobadi.com/uploads/Untitled-1.png" alt="লোগো" class="sbp-logo">
+                <img src="/uploads/Untitled-1.png" alt="লোগো" class="sbp-logo">
                 <h3>আমাদের সাথে যুক্ত থাকুন!</h3>
                 <p>নিয়মিত সর্বশেষ আপডেট পেতে আমাদের ফেসবুক পেজ এবং ইউটিউব চ্যানেলে যুক্ত থাকুন।</p>
             </div>
@@ -59,7 +59,7 @@
         </div>
     </div>`;
 
-    // পপআপের CSS স্টাইল (কম্পিউটার ও মোবাইলের জন্য আলাদাভাবে রেসপন্সিভ করা হয়েছে)
+    // পপআপের CSS স্টাইল
     const popupCSS = `
     .sbp-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); z-index: 999999; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(4px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s, visibility 0.4s; padding: 15px; box-sizing: border-box; }
     .sbp-overlay.sbp-show { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -79,7 +79,6 @@
     #sbp-dont-show-btn { background: none; border: none; color: #777; font-size: 13px; cursor: pointer; font-family: sans-serif; text-decoration: underline; transition: color 0.2s; padding: 0; }
     #sbp-dont-show-btn:hover { color: #333; }
 
-    /* শুধুমাত্র মোবাইল বা ছোট স্ক্রিনের জন্য বিশেষ নিয়ম (Responsive CSS) */
     @media only screen and (max-width: 480px) {
         .sbp-content { padding: 30px 18px 15px; border-radius: 16px; }
         .sbp-logo { max-width: 110px; margin-bottom: 15px; }
@@ -92,43 +91,54 @@
         .sbp-close { top: 8px; right: 14px; font-size: 28px; }
     }`;
 
-    // পেজে স্টাইল ও এইচটিএমএল যোগ করা
-    const styleEl = document.createElement('style');
-    styleEl.innerHTML = popupCSS;
-    document.head.appendChild(styleEl);
+    // DOM পুরোপুরি লোড হওয়ার পর স্ক্রিপ্ট রান করানোর জন্য EventListener ব্যবহার করা হলো
+    window.addEventListener('DOMContentLoaded', () => {
+        // পেজে স্টাইল ও এইচটিএমএল যোগ করা
+        const styleEl = document.createElement('style');
+        styleEl.innerHTML = popupCSS;
+        document.head.appendChild(styleEl);
 
-    const divEl = document.createElement('div');
-    divEl.innerHTML = popupHTML;
-    document.body.appendChild(divEl);
+        const divEl = document.createElement('div');
+        divEl.innerHTML = popupHTML;
+        document.body.appendChild(divEl);
 
-    // ৫ সেকেন্ড পর পপআপ দেখানো
-    setTimeout(function() {
-        const overlay = document.getElementById('spastobadi-popup');
-        if(overlay) {
-            overlay.classList.add('sbp-show');
+        // ৫ সেকেন্ড পর পপআপ দেখানো
+        setTimeout(function() {
+            const overlay = document.getElementById('spastobadi-popup');
+            if(overlay) {
+                overlay.classList.add('sbp-show');
+            }
+        }, 5000); 
+
+        // ক্লোজ ফাংশন (২৪ ঘণ্টার কুকি সেট করবে)
+        function closeAndSavePreference() {
+            setCookie('sbp_hide_popup', 'true', 24); // ২৪ ঘণ্টার জন্য কুকি সেভ
+            const overlay = document.getElementById('spastobadi-popup');
+            if(overlay) {
+                overlay.classList.remove('sbp-show');
+            }
         }
-    }, 5000); 
 
-    // ক্লোজ ফাংশন (২৪ ঘণ্টার কুকি সেট করবে)
-    function closeAndSavePreference() {
-        setCookie('sbp_hide_popup', 'true', 24); // ২৪ ঘণ্টার জন্য কুকি সেভ
-        const overlay = document.getElementById('spastobadi-popup');
-        if(overlay) {
-            overlay.classList.remove('sbp-show');
+        // ইভেন্ট লিসেনারগুলো যুক্ত করা
+        const closeBtn = document.getElementById('sbp-close-btn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function() {
+                document.getElementById('spastobadi-popup').classList.remove('sbp-show');
+            });
         }
-    }
 
-    // সাধারনভাবে ক্লোজ করলে শুধু পপআপ বন্ধ হবে
-    document.getElementById('sbp-close-btn').addEventListener('click', function() {
-        document.getElementById('spastobadi-popup').classList.remove('sbp-show');
-    });
+        const dontShowBtn = document.getElementById('sbp-dont-show-btn');
+        if (dontShowBtn) {
+            dontShowBtn.addEventListener('click', closeAndSavePreference);
+        }
 
-    // "আজকের জন্য আর দেখাবেন না" বাটনে ক্লিক করলে ২৪ ঘণ্টার জন্য বন্ধ হবে
-    document.getElementById('sbp-dont-show-btn').addEventListener('click', closeAndSavePreference);
-
-    document.getElementById('spastobadi-popup').addEventListener('click', function(e) {
-        if (e.target === this) {
-            this.classList.remove('sbp-show');
+        const mainPopup = document.getElementById('spastobadi-popup');
+        if (mainPopup) {
+            mainPopup.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('sbp-show');
+                }
+            });
         }
     });
 })();
